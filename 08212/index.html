@@ -1,0 +1,237 @@
+[컴활_초보자_진단테스트.html](https://github.com/user-attachments/files/31294191/_._.html)
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>컴활 초보자 진단 테스트</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0; min-height:100vh; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans KR",sans-serif;
+  background:linear-gradient(135deg,#eef3ff,#f8faff); color:#202938;
+}
+.wrap{width:min(760px,92%);margin:auto;padding:42px 0}
+.card{
+  background:#fff;border-radius:26px;padding:42px;
+  box-shadow:0 18px 55px rgba(40,60,100,.12)
+}
+.badge{display:inline-block;background:#edf2ff;color:#4267d5;padding:7px 13px;border-radius:50px;font-size:13px;font-weight:800;margin-bottom:18px}
+h1{font-size:38px;line-height:1.3;letter-spacing:-1.5px;margin:0 0 16px}
+.intro{color:#687386;line-height:1.8;margin:0 0 30px}
+button{font:inherit;cursor:pointer}
+.primary,.next,.retry{
+  width:100%;border:0;border-radius:14px;padding:16px;font-weight:700;transition:.2s
+}
+.primary,.next{background:#4267d5;color:#fff}
+.retry{background:#202938;color:#fff}
+button:hover{transform:translateY(-2px);opacity:.93}
+.hidden{display:none}
+.notice{text-align:center;color:#98a0ae;font-size:12px;margin-top:16px}
+.progress{margin-bottom:30px}
+.progress-top{display:flex;justify-content:space-between;color:#7d8797;font-size:13px;margin-bottom:9px}
+.bar{height:8px;background:#edf0f5;border-radius:20px;overflow:hidden}
+.bar>div{height:100%;width:0;background:#4267d5;transition:.3s}
+.category{color:#4267d5;font-size:13px;font-weight:800;margin-bottom:10px}
+.question{font-size:24px;line-height:1.55;margin:0 0 24px}
+.answers{display:grid;gap:12px}
+.answer{
+  border:1.5px solid #e0e5ed;background:#fff;border-radius:15px;padding:17px;
+  text-align:left;line-height:1.55;color:#333c4d
+}
+.answer:hover{border-color:#4267d5;background:#f5f7ff}
+.answer.selected{border-color:#4267d5;background:#edf2ff;color:#3153b5;font-weight:700}
+.feedback{margin-top:20px;border-radius:17px;padding:20px;line-height:1.7}
+.correct{background:#eefaf3}
+.wrong{background:#fff3f1}
+.feedback-title{font-weight:800;margin-bottom:7px}
+.feedback-answer{font-size:14px;margin-bottom:8px}
+.feedback-explain{font-size:14px;color:#5f6878}
+.result-icon{font-size:58px}
+.result-type{color:#4267d5;font-size:14px;font-weight:800;margin:10px 0}
+.result-title{font-size:30px;line-height:1.4;margin:0 0 15px}
+.result-desc{color:#667085;line-height:1.8}
+.scores{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:24px 0}
+.score{background:#f7f8fb;border-radius:14px;padding:15px;text-align:center;color:#667085;font-size:13px}
+.score strong{display:block;font-size:22px;color:#202938;margin-top:5px}
+.box{background:#f7f8fc;border-radius:18px;padding:22px;margin-bottom:24px}
+.box h3{margin:0 0 10px;font-size:16px}
+.box p{margin:0;color:#5f6878;line-height:1.8;font-size:14px}
+.box ul{margin:13px 0 0;padding-left:20px;color:#5f6878;line-height:2;font-size:14px}
+@media(max-width:600px){.wrap{padding:24px 0}.card{padding:28px 21px}h1{font-size:30px}.question{font-size:21px}.scores{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<section id="start" class="card">
+  <span class="badge">COMPUTER활용능력 CHECK</span>
+  <h1>나는 컴활을<br>어디서부터 시작해야 할까?</h1>
+  <p class="intro">
+    컴퓨터활용능력 기초 문제 6개를 풀어보세요.<br>
+    문제를 맞힌 개수와 영역별 결과를 분석해 <strong>나에게 맞는 학습 방향</strong>을 추천해드립니다.
+  </p>
+  <button class="primary" onclick="startQuiz()">문제 풀기 시작 →</button>
+  <p class="notice">총 6문제 · 즉시 정답/해설 제공 · 초보자용</p>
+</section>
+
+<section id="quiz" class="card hidden">
+  <div class="progress">
+    <div class="progress-top"><span id="count"></span><span id="percent"></span></div>
+    <div class="bar"><div id="bar"></div></div>
+  </div>
+  <div class="category" id="category"></div>
+  <h2 class="question" id="question"></h2>
+  <div class="answers" id="answers"></div>
+  <div id="feedback" class="hidden"></div>
+  <button id="next" class="next" onclick="next()">정답 확인</button>
+</section>
+
+<section id="result" class="card hidden">
+  <div class="result-icon" id="icon"></div>
+  <div class="result-type" id="type"></div>
+  <h2 class="result-title" id="title"></h2>
+  <p class="result-desc" id="desc"></p>
+
+  <div class="scores">
+    <div class="score">기초 개념<strong id="basic"></strong></div>
+    <div class="score">Windows<strong id="windows"></strong></div>
+    <div class="score">Excel<strong id="excel"></strong></div>
+  </div>
+
+  <div class="box">
+    <h3>💡 왜 이렇게 추천됐을까요?</h3>
+    <p id="reason"></p>
+    <ul id="study"></ul>
+  </div>
+  <button class="retry" onclick="location.reload()">다시 풀어보기</button>
+</section>
+
+</div>
+
+<script>
+const questions=[
+ {cat:"컴퓨터 기본 개념",code:"basic",q:"다음 중 1바이트(Byte)에 대한 설명으로 옳은 것은?",
+  a:["1바이트는 4비트로 구성된다.","1바이트는 8비트로 구성된다.","1바이트는 16비트로 구성된다.","1바이트는 32비트로 구성된다."],
+  c:1,e:"1바이트(Byte)는 8비트(bit)로 구성됩니다."},
+ {cat:"Windows",code:"windows",q:"다음 중 Windows의 바로 가기 아이콘에 대한 설명으로 옳지 않은 것은?",
+  a:["바로 가기 아이콘은 원본 프로그램이나 파일을 빠르게 실행할 수 있다.","하나의 원본에 여러 개의 바로 가기를 만들 수 있다.","원본 파일을 삭제해도 바로 가기를 통해 원본 파일을 계속 실행할 수 있다.","바로 가기 아이콘은 원본을 가리키는 역할을 한다."],
+  c:2,e:"원본 파일을 삭제하면 바로 가기 아이콘을 통해 원본을 실행할 수 없습니다. 바로 가기는 원본을 가리키는 역할을 합니다."},
+ {cat:"컴퓨터 기본 개념",code:"basic",q:"다음 중 IPv6의 주소 길이로 옳은 것은?",
+  a:["16비트","32비트","64비트","128비트"],c:3,e:"IPv6 주소는 128비트 길이입니다."},
+ {cat:"Windows",code:"windows",q:"다음 중 Windows의 작업 관리자에서 확인할 수 있는 내용으로 가장 적절한 것은?",
+  a:["현재 실행 중인 앱과 시스템 자원 사용 현황","컴퓨터의 BIOS 비밀번호","Windows 제품 키의 변경","모니터의 물리적 크기"],
+  c:0,e:"작업 관리자에서는 실행 중인 앱과 프로세스, CPU·메모리 등의 시스템 자원 사용 현황 등을 확인할 수 있습니다."},
+ {cat:"Excel",code:"excel",q:"Excel에서 여러 셀에 동일한 데이터를 한 번에 입력하려고 한다. 올바른 방법은?",
+  a:["범위를 선택한 후 데이터를 입력하고 Ctrl+Enter를 누른다.","범위를 선택한 후 데이터를 입력하고 Shift+Enter를 누른다.","범위를 선택한 후 데이터를 입력하고 Alt+Enter를 누른다.","범위를 선택한 후 데이터를 입력하고 Ctrl+Shift를 누른다."],
+  c:0,e:"여러 셀을 범위로 지정하고 데이터를 입력한 다음 Ctrl+Enter를 누르면 선택한 범위에 동일한 데이터가 입력됩니다."},
+ {cat:"Excel",code:"excel",q:"Excel의 채우기 핸들을 이용한 자동 채우기에 대한 설명으로 옳은 것은?",
+  a:["두 셀의 값을 기준으로 일정한 규칙을 이어서 입력할 수 있다.","채우기 핸들은 셀의 서식을 모두 삭제하는 기능이다.","채우기 핸들은 선택한 셀을 자동으로 삭제한다.","채우기 핸들은 숫자 데이터에는 사용할 수 없다."],
+  c:0,e:"채우기 핸들을 이용하면 두 셀의 값을 바탕으로 일정한 증가·감소 규칙 등을 이어서 입력할 수 있습니다."}
+];
+
+let i=0,selected=null,score=0;
+let area={basic:0,windows:0,excel:0};
+
+function startQuiz(){
+  document.getElementById("start").classList.add("hidden");
+  document.getElementById("quiz").classList.remove("hidden");
+  show();
+}
+
+function show(){
+  const x=questions[i];
+  const p=Math.round(((i+1)/questions.length)*100);
+  document.getElementById("count").textContent=`${i+1} / ${questions.length}`;
+  document.getElementById("percent").textContent=`${p}%`;
+  document.getElementById("bar").style.width=p+"%";
+  document.getElementById("category").textContent=x.cat;
+  document.getElementById("question").textContent=x.q;
+  const box=document.getElementById("answers");
+  box.innerHTML="";
+  selected=null;
+  x.a.forEach((text,n)=>{
+    const b=document.createElement("button");
+    b.className="answer";
+    b.textContent=`${n+1}. ${text}`;
+    b.onclick=()=>choose(n,b);
+    box.appendChild(b);
+  });
+  document.getElementById("feedback").className="hidden";
+  document.getElementById("next").textContent="정답 확인";
+}
+
+function choose(n,b){
+  if(document.getElementById("feedback").classList.contains("hidden")){
+    selected=n;
+    document.querySelectorAll(".answer").forEach(x=>x.classList.remove("selected"));
+    b.classList.add("selected");
+  }
+}
+
+function next(){
+  const fb=document.getElementById("feedback");
+  if(fb.classList.contains("hidden")){
+    if(selected===null){alert("답을 하나 선택해주세요!");return;}
+    const x=questions[i];
+    const ok=selected===x.c;
+    if(ok){score++;area[x.code]++;}
+    fb.className="feedback "+(ok?"correct":"wrong");
+    fb.innerHTML=`
+      <div class="feedback-title">${ok?"✅ 정답입니다!":"❌ 아쉬워요!"}</div>
+      <div class="feedback-answer">정답: <strong>${x.c+1}번</strong> · ${x.a[x.c]}</div>
+      <div class="feedback-explain"><strong>💡 해설</strong><br>${x.e}</div>`;
+    document.getElementById("next").textContent=i===questions.length-1?"최종 결과 보기 →":"다음 문제 →";
+    return;
+  }
+  i++;
+  if(i<questions.length) show();
+  else result();
+}
+
+function result(){
+  document.getElementById("quiz").classList.add("hidden");
+  document.getElementById("result").classList.remove("hidden");
+
+  let r;
+  if(score>=5) r={
+    icon:"🚀",type:"RESULT D · 빠른 도전형",title:"컴활 2급 문제 풀이를 본격적으로 시작해보세요!",
+    desc:"기초 문제를 상당히 잘 해결했어요. 이제 기출 문제를 반복하면서 시험 적응력을 높여보세요.",
+    reason:"세 영역의 기초 문제를 전반적으로 잘 해결했습니다. 개념을 처음부터 다시 공부하기보다 문제를 풀고 틀린 부분을 복습하는 방식이 효율적입니다.",
+    study:["컴활 2급 기출문제 반복","틀린 문제 오답 정리","헷갈리는 용어 암기","문제 풀이 후 부족한 개념 복습"]
+  };
+  else if(area.excel===2) r={
+    icon:"📊",type:"RESULT C · Excel 집중형",title:"Excel 문제 풀이 중심으로 공부해보세요!",
+    desc:"Excel 영역에서 강점이 보여요. Excel 기본 기능을 더 확장하면 좋아요.",
+    reason:"두 Excel 문제를 모두 맞혔습니다. 데이터 입력과 채우기 같은 기본 기능을 바탕으로 셀 편집, 함수 등으로 학습 범위를 넓혀보세요.",
+    study:["Excel 화면 구성 익히기","데이터 입력·셀 편집 연습","채우기 핸들 익히기","기본 함수와 기출 문제로 확장"]
+  };
+  else if(area.windows===0) r={
+    icon:"🖥️",type:"RESULT B · Windows 보완형",title:"Windows와 컴퓨터 기초를 먼저 잡아보세요!",
+    desc:"Windows 영역을 보완하면 컴활 필기 공부가 훨씬 편해질 수 있어요.",
+    reason:"Windows 관련 두 문제에서 어려움을 보였습니다. 파일·폴더와 Windows 주요 기능을 먼저 정리한 뒤 문제 풀이로 넘어가는 것을 추천합니다.",
+    study:["파일과 폴더 개념 정리","Windows 주요 기능 공부","바로 가기와 작업 관리자 이해","기초 문제 반복 풀이"]
+  };
+  else r={
+    icon:"🌱",type:"RESULT A · 컴활 입문형",title:"컴활 2급 기초부터 차근차근 시작해요!",
+    desc:"컴퓨터 기본 개념과 주요 기능을 먼저 익힌 뒤 컴활 2급 문제로 넘어가는 것을 추천해요.",
+    reason:"기초 문제에서 아직 보완할 부분이 있습니다. 처음부터 어려운 문제를 많이 풀기보다 기본 개념을 이해하고 쉬운 문제부터 반복하는 것이 좋아요.",
+    study:["컴퓨터 기본 용어 정리","Windows 기초 공부","Excel 기본 조작 익히기","이후 컴활 2급 기출 문제 도전"]
+  };
+
+  document.getElementById("icon").textContent=r.icon;
+  document.getElementById("type").textContent=r.type;
+  document.getElementById("title").textContent=r.title;
+  document.getElementById("desc").textContent=r.desc;
+  document.getElementById("reason").textContent=r.reason;
+  document.getElementById("basic").textContent=area.basic+"/2";
+  document.getElementById("windows").textContent=area.windows+"/2";
+  document.getElementById("excel").textContent=area.excel+"/2";
+
+  const ul=document.getElementById("study");
+  ul.innerHTML="";
+  r.study.forEach(s=>{const li=document.createElement("li");li.textContent=s;ul.appendChild(li);});
+}
+</script>
+</body>
+</html>
